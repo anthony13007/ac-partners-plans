@@ -5,6 +5,9 @@
 
 Reads villas/<slug>.json (zone, name, report_position, report_map) and the zone's monthly series in
 market/bali.json (series, pace), writes `report_html` back into the villa JSON and rebuilds its page.
+Several houses of different sizes on one page (Amarta Estate: a 4-bedroom and a 3-bedroom house):
+`report_zones` in the villa JSON lists one market per house; each gets its own block and heading.
+A zone may carry `ticks` (chart axes), `area_phrase` (how the area is named) and `supply_note`.
 The template shows the report instead of the gap table when `report_html` is present.
 
 Rule: nothing here is an estimate of the property's own occupancy or lost revenue. Every figure is
@@ -64,6 +67,10 @@ CSS = """<style>
 .rep details th:first-child,.rep details td:first-child{text-align:left}
 .rep details th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a7768;background:#f2e9db}
 .rep .src{font-size:12.5px;color:#9c8a78;margin-top:18px;max-width:78ch}
+.rep .zh{margin:64px 0 18px;padding-top:34px;border-top:1px solid #e3d7c5}
+.rep .zh:first-child{margin-top:0;padding-top:0;border-top:0}
+.rep .zh .e{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a45d33;font-weight:600;margin-bottom:8px}
+.rep .zh h3{font-size:32px;font-weight:400;line-height:1.15}
 #rep-tip{position:fixed;z-index:50;pointer-events:none;background:#372115;color:#f8f2e8;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:8px;white-space:pre-line;display:none;max-width:240px}
 @media(max-width:820px){.rep .card>svg text{font-size:15px}.rep .card>svg text.mh{display:none}.rep .kpis{grid-template-columns:1fr 1fr}.rep .grid2,.rep .reads{grid-template-columns:1fr}.rep .kpi .n{font-size:32px}}
 </style>"""
@@ -124,27 +131,30 @@ def bar_chart(series, key, unit, ticks):
     return "".join(o)
 
 
-def build(slug):
-    vp = HERE / "villas" / f"{slug}.json"; v = json.loads(vp.read_text(encoding="utf-8"))
-    Z = MARKET["zones"][v["zone"]]; S = Z["series"]; P = Z["pace"]
-    name = v.get("short_name") or v["name"]
+def zone_block(v, Z, name, heading=None, extra=True):
+    """One market (a zone of market/bali.json): KPIs, charts, pace, readings, data table, source.
+    `extra` adds the map and the « <name> in this market » card (once per page)."""
+    S = Z["series"]; P = Z["pace"]; T = Z.get("ticks") or {}
+    br = html.escape(Z["br_band"].replace(" BR", "-bedroom"))
+    where = Z.get("area_phrase")   # e.g. "inside the Pecatu village boundary"; absent = the Ubud circle
     read = datetime.date.fromisoformat(Z.get("pulled", MARKET["pulled"])); read_txt = f"{read.day} {LONG[read.month - 1]} {read.year}"
     occ, occ_ly = statistics.mean(s["occ"] for s in S), statistics.mean(s["occ_ly"] for s in S)
     adr, adr_ly = statistics.mean(s["adr"] for s in S), statistics.mean(s["adr_ly"] for s in S)
     bws = [s["bw"] for s in S]; loss = [s["los"] for s in S]
+    num = lambda n: f"{n:g}"
     hi3 = sorted(S, key=lambda s: -s["occ"])[:3]; lo3 = sorted(S, key=lambda s: s["occ"])[:3]
     mfmt = lambda n: f"{n / 1e6:.2f}M"
     pct = lambda n: f"{n:.0f}%"
     kpis = [("Market occupancy", pct(occ), f"12-month average · {occ - occ_ly:+.1f} pts vs the year before".replace("-", "−")),
             ("Average daily rate", "IDR " + mfmt(adr), f"12-month average · {(adr / adr_ly - 1) * 100:+.0f}% vs the year before".replace("-", "−")),
-            ("Booking window", f"{statistics.median(bws):.0f} days", f"median, from {min(bws)} to {max(bws)} days by month"),
-            ("Length of stay", f"{min(loss)} to {max(loss)} nights", f"median by month · about {round(statistics.mean(s['listings'] for s in S), -2):,.0f} active listings")]
+            ("Booking window", f"{statistics.median(bws):.0f} days", f"median, from {num(min(bws))} to {num(max(bws))} days by month"),
+            ("Length of stay", f"{num(min(loss))} to {num(max(loss))} nights", f"median by month · about {round(statistics.mean(s['listings'] for s in S), -2):,.0f} active listings")]
     k_html = "".join(f'<div class="kpi"><div class="l">{a}</div><div class="n">{b}</div><div class="d">{c}</div></div>' for a, b, c in kpis)
     period = f"{ym_label(S[0]['ym'])} – {ym_label(S[-1]['ym'])}"
     legend = f'<div class="legend"><span><i style="background:{C1}"></i>{period}</span><span><i style="background:{C2}"></i>Year before</span></div>'
-    occ_chart = line_chart(S, "occ", "occ_ly", lambda n: f"{n:.0f}%", [30, 40, 50, 60, 70], "Occupancy")
-    adr_chart = line_chart(S, "adr", "adr_ly", lambda n: f"{n / 1e6:.2f}M", [1.0e6, 1.2e6, 1.4e6, 1.6e6], "Average daily rate (IDR)")
-    bw_chart = bar_chart(S, "bw", "days", [0, 5, 10, 15, 20, 25])
+    occ_chart = line_chart(S, "occ", "occ_ly", lambda n: f"{n:.0f}%", T.get("occ", [30, 40, 50, 60, 70]), "Occupancy")
+    adr_chart = line_chart(S, "adr", "adr_ly", lambda n: f"{n / 1e6:.2f}M", T.get("adr", [1.0e6, 1.2e6, 1.4e6, 1.6e6]), "Average daily rate (IDR)")
+    bw_chart = bar_chart(S, "bw", "days", T.get("bw", [0, 5, 10, 15, 20, 25]))
     scale = max(r["final_ly"] for r in P["rows"]) * 1.05
     pace_rows = "".join(
         f'<tr><td data-l="Month">{ym_label(r["ym"], long=True)}</td><td class="n" data-l="Today">{r["otb"]:.0f}%</td><td class="n" data-l="Same date last year">{r["otb_stly"]:.0f}%</td><td class="n" data-l="Final last year">{r["final_ly"]:.0f}%</td>'
@@ -153,20 +163,25 @@ def build(slug):
     pos = v.get("report_position") or {}
     facts = "".join(f'<div class="f"><span>{html.escape(a)}</span><span>{html.escape(b)}</span></div>' for a, b in pos.get("facts", []))
     r0 = P["rows"][0]
+    supply = (Z["supply_note"] + " ") if Z.get("supply_note") else ""
     reads = [
         ("A clear season", f"The area peaks in {', '.join(LONG[int(s['ym'][5:]) - 1] for s in sorted(hi3, key=lambda s: s['ym']))} ({min(s['occ'] for s in hi3):.0f} to {max(s['occ'] for s in hi3):.0f}% occupancy) and is softest in {', '.join(LONG[int(s['ym'][5:]) - 1] for s in sorted(lo3, key=lambda s: s['ym']))} ({min(s['occ'] for s in lo3):.0f} to {max(s['occ'] for s in lo3):.0f}%)."),
-        ("Guests book late", f"Depending on the month, the median booking is made {min(bws)} to {max(bws)} days before arrival. On {read.day} {LONG[read.month - 1]}, {r0['otb']:.0f}% of the area's {ym_label(r0['ym'], long=True, year=False)} nights were booked; last {ym_label(r0['ym'], long=True, year=False)} finished at {r0['final_ly']:.0f}%. Most of the coming months is still to be sold."),
-        ("More choice for guests", f"Over twelve months the average rate booked in the area was {abs((adr / adr_ly - 1) * 100):.0f}% {'lower' if adr < adr_ly else 'higher'} than the year before, and occupancy {abs(occ - occ_ly):.1f} points {'lower' if occ < occ_ly else 'higher'}. With this much supply, visibility and reputation decide who gets the booking."),
-    ] + [tuple(x) for x in pos.get("readings", [])]
-    reads_html = "".join(f'<div class="card"><h4>{html.escape(a)}</h4><p>{html.escape(b)}</p></div>' for a, b in reads[:3 if not pos.get("readings") else 6])
-    tbl = "".join(f"<tr><td data-l='Month'>{ym_label(s['ym'])}</td><td data-l='Occupancy'>{s['occ']:.1f}%</td><td data-l='Year before'>{s['occ_ly']:.1f}%</td><td data-l='ADR (IDR)'>{s['adr']:,.0f}</td><td data-l='ADR, year before'>{s['adr_ly']:,.0f}</td><td data-l='Booking window (days)'>{s['bw']}</td><td data-l='Stay (nights)'>{s['los']}</td><td data-l='Active listings'>{s['listings']:,}</td></tr>" for s in S)
-    has_map = bool(v.get("report_map"))
-    position_card = (f'<div class="card"><h3>{html.escape(name)} in this market</h3><p class="sub">{html.escape(pos.get("sub", "Public information, read on the same day."))}</p><div class="rfacts">{facts}</div></div>' if facts else "")
-    map_card = (f'<div class="card"><h3>The area measured</h3><p class="sub">{html.escape(Z["br_band"].replace(" BR", "-bedroom"))} villas within {Z["radius_m"] / 1000:.0f} km of Sayan{html.escape(Z.get("area_note", ""))}. The dot is {html.escape(name)}.</p><div id="report-map"></div></div>' if has_map else "")
-    out = f"""{CSS}<div class="rep">
-<div class="kpis">{k_html}</div>
+        ("Guests book late" if max(bws) <= 30 else "The season is still to be sold", f"Depending on the month, the median booking is made {num(min(bws))} to {num(max(bws))} days before arrival. On {read.day} {LONG[read.month - 1]}, {r0['otb']:.0f}% of the area's {ym_label(r0['ym'], long=True, year=False)} nights were booked; last {ym_label(r0['ym'], long=True, year=False)} finished at {r0['final_ly']:.0f}%. Most of the coming months is still to be sold."),
+        ("More choice for guests", f"{supply}Over twelve months the average rate booked in the area was {abs((adr / adr_ly - 1) * 100):.0f}% {'lower' if adr < adr_ly else 'higher'} than the year before, and occupancy {abs(occ - occ_ly):.1f} points {'lower' if occ < occ_ly else 'higher'}. With this much supply, visibility and reputation decide who gets the booking."),
+    ] + ([tuple(x) for x in pos.get("readings", [])] if extra else [])
+    reads_html = "".join(f'<div class="card"><h4>{html.escape(a)}</h4><p>{html.escape(b)}</p></div>' for a, b in reads[:3 if not (extra and pos.get("readings")) else 6])
+    tbl = "".join(f"<tr><td data-l='Month'>{ym_label(s['ym'])}</td><td data-l='Occupancy'>{s['occ']:.1f}%</td><td data-l='Year before'>{s['occ_ly']:.1f}%</td><td data-l='ADR (IDR)'>{s['adr']:,.0f}</td><td data-l='ADR, year before'>{s['adr_ly']:,.0f}</td><td data-l='Booking window (days)'>{num(s['bw'])}</td><td data-l='Stay (nights)'>{num(s['los'])}</td><td data-l='Active listings'>{s['listings']:,}</td></tr>" for s in S)
+    M = v.get("report_map") or {}
+    has_map = bool(M) and extra
+    position_card = (f'<div class="card"><h3>{html.escape(name)} in this market</h3><p class="sub">{html.escape(pos.get("sub", "Public information, read on the same day."))}</p><div class="rfacts">{facts}</div></div>' if facts and extra else "")
+    map_sub = html.escape(M["sub"]) if M.get("sub") else (f'{br} villas {html.escape(where)}.' if where else f'{br} villas within {Z["radius_m"] / 1000:.0f} km of Sayan{html.escape(Z.get("area_note", ""))}.')
+    map_card = (f'<div class="card"><h3>The area measured</h3><p class="sub">{map_sub} The dot is {html.escape(name)}.</p><div id="report-map"></div></div>' if has_map else "")
+    src_where = html.escape(where) if where else f'within {Z["radius_m"] / 1000:.0f} km of Sayan, Ubud'
+    head = f'<div class="zh"><div class="e">{html.escape(heading[0])}</div><h3>{html.escape(heading[1])}</h3></div>' if heading else ""
+    extra_grid = f'<div class="grid2">{map_card}{position_card}</div>' if (map_card or position_card) else ""
+    return f"""{head}<div class="kpis">{k_html}</div>
 <div class="grid2">
-  <div class="card"><h3>Occupancy by month</h3><p class="sub">Booked nights ÷ available nights, {html.escape(Z["br_band"].replace(" BR", "-bedroom"))} villas in the area.</p>{legend}{occ_chart}</div>
+  <div class="card"><h3>Occupancy by month</h3><p class="sub">Booked nights ÷ available nights, {br} villas in the area.</p>{legend}{occ_chart}</div>
   <div class="card"><h3>Average daily rate by month</h3><p class="sub">In IDR, across the same villas.</p>{legend}{adr_chart}</div>
 </div>
 <div class="grid2">
@@ -174,11 +189,25 @@ def build(slug):
     <table class="pace"><thead><tr><th>Month</th><th>Today</th><th>Same date last year</th><th>Final last year</th><th></th></tr></thead><tbody>{pace_rows}</tbody></table></div>
   <div class="card"><h3>How far ahead guests book</h3><p class="sub">Median days between booking and arrival, by month of stay.</p>{bw_chart}</div>
 </div>
-<div class="grid2">{map_card}{position_card}</div>
+{extra_grid}
 <div class="reads">{reads_html}</div>
 <details><summary>View the data</summary><table><thead><tr><th>Month</th><th>Occupancy</th><th>Year before</th><th>ADR (IDR)</th><th>Year before</th><th>Booking window (days)</th><th>Stay (nights)</th><th>Active listings</th></tr></thead><tbody>{tbl}</tbody></table></details>
-<p class="src">Source: PriceLabs Market Research, {html.escape(Z["br_band"].replace(" BR", "-bedroom"))} villas within {Z["radius_m"] / 1000:.0f} km of Sayan, Ubud (about {Z["compset"]:,} listings), read on {read_txt}. Headline figures are the average of the twelve monthly values. Occupancy counts the nights open for booking (nights blocked by owners are left out), and the set of active listings changes from month to month. This report describes the market around {html.escape(name)}: it does not measure {html.escape(name)}'s own occupancy or revenue.{" " + html.escape(pos["note"]) if pos.get("note") else ""}</p>
-</div><div id="rep-tip"></div>"""
+<p class="src">Source: PriceLabs Market Research, {br} villas {src_where} (about {Z["compset"]:,} listings), read on {read_txt}. Headline figures are the average of the twelve monthly values. Occupancy counts the nights open for booking (nights blocked by owners are left out), and the set of active listings changes from month to month. This report describes the market around {html.escape(name)}: it does not measure {html.escape(name)}'s own occupancy or revenue.{" " + html.escape(pos["note"]) if pos.get("note") and extra else ""}</p>
+"""
+
+
+def build(slug):
+    vp = HERE / "villas" / f"{slug}.json"; v = json.loads(vp.read_text(encoding="utf-8"))
+    name = v.get("short_name") or v["name"]
+    # One market by default (v["zone"]). Several houses of different sizes on one page:
+    # "report_zones": [{"zone": "pecatu_4br", "eyebrow": "Amarta Azul", "title": "Four-bedroom villas in Pecatu"}, ...]
+    zs = v.get("report_zones")
+    if zs:
+        body = "".join(zone_block(v, MARKET["zones"][z["zone"]], name, heading=(z.get("eyebrow", ""), z["title"]), extra=(i == len(zs) - 1)) for i, z in enumerate(zs))
+    else:
+        body = zone_block(v, MARKET["zones"][v["zone"]], name)
+    out = f"""{CSS}<div class="rep">
+{body}</div><div id="rep-tip"></div>"""
     v["report_html"] = out
     vp.write_text(json.dumps(v, ensure_ascii=False, indent=2), encoding="utf-8")
     import generate_villa

@@ -449,18 +449,19 @@
     ls.forEach(function(m){
       var days = m.days * units;
       var empty = typeof m.open === 'number' ? m.open : Math.round(days * (1 - m.market_occ));
-      var loss = empty * adr;
+      var loss = empty * (m.adr || adr);  // m.adr: a rate of its own for this row (two houses of different sizes on one page)
       totNights += days; totEmpty += empty; totLoss += loss; totMarket += days * m.market_occ;
       rows += '<tr><td data-l="Month">' + m.month + '</td><td class="num" data-l="Nights">' + days + '</td><td class="num" data-l="Market occupancy">' + Math.round(m.market_occ * 100) + '%</td><td class="num" data-l="' + lblEmpty + '">' + empty + '</td><td class="loss" data-l="' + lblLoss + '">' + fmtMoney(loss) + '</td></tr>';
     });
     // Occupation du marché sur ces mois ; avec un vrai calendrier, celle de la villa se lit à part (ownOcc).
     var ownOcc = Math.round((1 - totEmpty / totNights) * 100);
     var mktOcc = real ? Math.round(totMarket / totNights * 100) : ownOcc;
-    rows += '<tr class="total"><td data-l="Month">Total low season</td><td class="num" data-l="Nights">' + totNights + '</td><td class="num" data-l="Market occupancy">' + mktOcc + '%</td><td class="num" data-l="' + lblEmpty + '">' + totEmpty + '</td><td class="loss" data-l="' + lblLoss + '">' + fmtMoney(totLoss) + '</td></tr>';
+    rows += '<tr class="total"><td data-l="Month">' + ((GL && GL.total) || 'Total low season') + '</td><td class="num" data-l="Nights">' + totNights + '</td><td class="num" data-l="Market occupancy">' + mktOcc + '%</td><td class="num" data-l="' + lblEmpty + '">' + totEmpty + '</td><td class="loss" data-l="' + lblLoss + '">' + fmtMoney(totLoss) + '</td></tr>';
     $('gap-table').querySelector('tbody').innerHTML = rows;
     if (real || GL){ $('gap-th-empty').textContent = lblEmpty; $('gap-th-loss').textContent = lblLoss; }
 
-    var target = Math.round(totEmpty * capture), targetRev = target * adr, fee = targetRev * C.commission;
+    var mixed = ls.some(function(m){ return typeof m.adr === 'number'; });
+    var target = Math.round(totEmpty * capture), targetRev = mixed ? Math.round(totLoss * capture) : target * adr, fee = targetRev * C.commission;
     $('owner-title').innerHTML = real
       ? C.name + ' still has <em>' + totEmpty + ' open nights</em> this low season.'
       : C.name + ' sits empty <em>' + totEmpty + ' nights</em> every low season.';
@@ -482,6 +483,8 @@
       $('owner-lead').insertAdjacentElement('afterend', fd);
     }
     if (units > 1){ $('gap-table').querySelector('thead th:nth-child(2)').textContent = 'Room nights'; }
+    if (GL && GL.nights){ $('gap-table').querySelector('thead th:nth-child(2)').textContent = GL.nights; }
+    if (GL && GL.month){ $('gap-table').querySelector('thead th:nth-child(1)').textContent = GL.month; }
     if (C.owner_eyebrow) $('owner-eyebrow').textContent = C.owner_eyebrow;
     if (C.owner_banner) $('owner-banner').textContent = C.owner_banner;
     /* Market report (market_report.py): measured market data in place of the gap table. */
@@ -511,9 +514,9 @@
         js.onload = function(){
           var map = L.map('report-map', {scrollWheelZoom: false, zoomControl: true}); map.attributionControl.setPrefix(false); map.setView(M.center, 12);
           L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 16, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-          var area = L.circle(M.center, {radius: M.radius_m, color: '#2a78a8', weight: 1.5, fillColor: '#2a78a8', fillOpacity: 0.06}).addTo(map);
+          var area = M.radius_m ? L.circle(M.center, {radius: M.radius_m, color: '#2a78a8', weight: 1.5, fillColor: '#2a78a8', fillOpacity: 0.06}).addTo(map) : null;  // no radius: the area is an administrative boundary, only the dot is drawn
           L.circleMarker(M.villa, {radius: 7, color: '#fffdf9', weight: 2, fillColor: '#c4794d', fillOpacity: 1}).addTo(map).bindTooltip(M.label || C.name, {permanent: true, direction: 'right', offset: [8, 0]});
-          map.fitBounds(area.getBounds(), {padding: [10, 10]});
+          if (area) map.fitBounds(area.getBounds(), {padding: [10, 10]}); else map.setView(M.center, M.zoom || 12);
         };
         document.head.appendChild(js);
       }
@@ -521,8 +524,8 @@
     $('gap-stats').innerHTML =
       '<div class="stat"><div class="n dark">' + totEmpty + '</div><div class="l">' + (real ? 'Nights still open on your calendar' : ((GL && GL.stat_empty) || 'Empty nights per low season (market average)')) + '</div></div>' +
       '<div class="stat"><div class="n dark">' + fmtMoney(totLoss) + '</div><div class="l">' + ((GL && GL.stat_loss) || ((real ? 'Revenue still open at ' : 'Revenue not earned at ') + (areaRate ? 'the area rate' : 'your nightly rate'))) + '</div></div>' +
-      '<div class="stat"><div class="n">+' + target + '</div><div class="l">Nights we target to fill (' + Math.round(capture * 100) + (real ? '% of the open nights)' : '% of the gap)') + '</div></div>' +
-      '<div class="stat"><div class="n">' + fmtMoney(targetRev) + '</div><div class="l">Added revenue, low season only</div></div>';
+      '<div class="stat"><div class="n">+' + target + '</div><div class="l">' + ((GL && GL.stat_target) || ('Nights we target to fill (' + Math.round(capture * 100) + (real ? '% of the open nights)' : '% of the gap)'))) + '</div></div>' +
+      '<div class="stat"><div class="n">' + fmtMoney(targetRev) + '</div><div class="l">' + ((GL && GL.stat_target_rev) || 'Added revenue, low season only') + '</div></div>';
     var annual = C.annual_market_occ ? ' Across the whole year the market around you averages ' + C.annual_market_occ + '% occupancy: about ' + Math.round(365 * units * (1 - C.annual_market_occ / 100)) + ' empty ' + (units > 1 ? 'room ' : '') + 'nights, ' + fmtMoney(Math.round(365 * units * (1 - C.annual_market_occ / 100)) * adr) + (areaRate ? ' at the area rate.' : ' at your rate.') : '';
     $('gap-source').textContent = C.gap_source + annual + (real ? ' Open nights = nights a guest can still book on your calendar, peak dates left out.' : ' Empty nights = nights × (1 − market occupancy).') + ' Targets are illustrative and depend on season, channel mix and demand.';
 
