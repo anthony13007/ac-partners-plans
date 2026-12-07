@@ -1,0 +1,89 @@
+{
+  "villa": "Amarta Estate",
+  "area": "Amarta Azul & Amarta Blanca · Pecatu, Uluwatu",
+  "listing": "https://www.amartaazul.com/estate",
+  "cover": "cover.jpg",
+  "header": "azul-pool.jpg",
+  "header_position": "62% 62%",
+  "header2": "blanca-pool.jpg",
+  "header2_position": "30% 60%",
+  "header_labels": ["Amarta Azul", "Amarta Blanca"],
+  "header_height_mm": 83,
+  "commission": 12,
+  "why_title": "Two houses on the Bukit, *one way of hosting.*",
+  "why": [
+    "Amarta Azul and Amarta Blanca stand side by side in the Terraputi residence in Pecatu, fifteen minutes from Uluwatu Temple. Azul is the statement house: four ocean-view suites, a 24-metre infinity pool, a wellness loft with gym and infrared sauna, a private cinema. Blanca is the intimate one: three suites around a courtyard pool, with the ocean from the rooftop. Together they open as Amarta Estate, seven suites for fourteen guests, with one resident team, a butler and your own Guest App.",
+    "**The demand is there, and Airbnb is where it searches.** Four-bedroom villas in Pecatu ran at 72% occupancy over the last twelve months (PriceLabs, December 2026). Airbnb has proven itself for private villas in Bali, and it is the channel I know best: ten years as a Superhost, 800 reviews, a 4.8 rating. A listing opened under that profile does not start from zero: it inherits the ranking and the trust from day one, which is what turns a search into a booking.",
+    "**Everything you have in place stays. I run in parallel.** Your websites, your booking engine, your listings, your rates, your team and your Guest App do not change. I add my channels and my clientele next to them, in line with your rates, and I am only paid on the nights I sell."
+  ],
+  "closing": " My guests book through someone they trust, and they arrive already knowing what makes Amarta different.",
+  "company_note": "This matters for a hospitality group. Working with a compliant local entity protects your brand, and every booking I bring is documented properly on both sides.",
+  "guests": [
+    [
+      "Families and friends",
+      "Three generations or four couples in Amarta Azul: a suite each, the 24-metre pool, the cinema, a butler and a private chef, with a crib and a high chair ready for the youngest."
+    ],
+    [
+      "Retreats and private groups",
+      "Up to fourteen guests across Amarta Estate: seven suites, two pools, the wellness loft, and one resident team looking after both houses."
+    ],
+    [
+      "Couples and small groups",
+      "Three couples in Amarta Blanca: king-bed suites, a courtyard pool sheltered from view, sunset on the rooftop, and the same service as next door."
+    ]
+  ],
+  "stack": [
+    [
+      "Three Airbnb listings under my profile",
+      "Amarta Azul, Amarta Blanca, and Amarta Estate as one fourteen-guest listing. Each written to rank, photos sorted room by room, your team as co-host. Alongside your own channels, never instead of them.",
+      null
+    ],
+    [
+      "Distribution on 8+ channels",
+      "The major booking platforms worldwide, the leading Asian platforms and travel search engines, reaching guests in Europe, the Americas, Australia and Asia. Every listing built and managed by me, on one synced calendar.",
+      "$390 + $49/mo"
+    ],
+    [
+      "Highlight on ac-collection.com",
+      "On the homepage for three months, then in the Asia portfolio and my guest emails. Bookings made there carry no OTA fees.",
+      "$29/mo"
+    ],
+    [
+      "Landing page for direct booking + payment collection",
+      "A dedicated page for {villa} where my guests book direct and pay online: scroll film, gallery, rates, secure payment collected at booking.",
+      "$490"
+    ],
+    [
+      "Private VIP concierge",
+      "For every guest I send: questions answered before booking, stay confirmed, experiences arranged ahead, then a full handover to your villa manager and your Guest App.",
+      "$39/mo"
+    ],
+    [
+      "My worldwide clientele and network",
+      "Families, founders and private groups from Europe, the Americas, the Middle East, Australia and Asia, and the travel designers and concierges who place their clients with me.",
+      null
+    ],
+    [
+      "PriceLabs strategy, in line with your rates",
+      "Market data and dynamic pricing on my channels, always in parity with your other channels and never below your floor rate.",
+      "$15/mo"
+    ],
+    [
+      "Monthly report + market insights",
+      "On the 1st of every month: bookings, occupancy, ADR, PriceLabs market data for Pecatu and my pricing recommendations.",
+      "$19.99/mo"
+    ],
+    [
+      "Listing set-up + audit",
+      "The three listings built in the first week; titles, photo order and text tested against the Uluwatu market.",
+      "$290"
+    ]
+  ],
+  "terms": [
+    "Your current channels stay exactly as they are",
+    "Nothing on the nights you sell yourself",
+    "No set-up fee, no exclusivity, no minimum term",
+    "Stop whenever you want, confirmed stays honoured"
+  ],
+  "step_go_live": "The three listings go live under my profile with your team as co-host, and Amarta Estate on ac-collection.com, the same day. Your current channels do not change."
+}

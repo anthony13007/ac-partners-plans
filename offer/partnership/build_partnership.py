@@ -6,6 +6,7 @@ Reproduit le PDF envoyé à Zeno Arete (Nusa Nova Group) le 11/11/2026. Une vill
   partnership/<slug>/cover.jpg    photo de couverture
   partnership/<slug>/header.jpg   photo en tête de la page villa (nom libre, donné dans villa.json)
   partnership/<slug>/logo.png     logo du partenaire, en médaillon sur la couverture (optionnel)
+  Deux maisons dans la même offre (ex. amarta-estate) : "header2" + "header_labels" dans villa.json.
 
   python3 offer/partnership/build_partnership.py the-hideaway
   -> offer/partnership/<slug>/AC-Partnership-<Nom>.html et .pdf
@@ -90,6 +91,9 @@ p b{font-weight:600;color:#2B1D14}
 .hero .k{color:#F4E3D2}
 .hero h2{color:#FBF6EE;font-size:26pt}
 .hero h2 em{color:#FBF6EE}
+.hero.two{display:flex}
+.hero.two img{width:50%}
+.hero .lb{position:absolute;bottom:5mm;z-index:2;font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:#FBF6EE;font-weight:600;text-shadow:0 1px 6px rgba(26,15,8,.75)}
 .quote{border-left:2px solid #C4794D;padding:1mm 0 1mm 5mm;margin:5mm 0;font-family:'Cormorant Garamond',serif;font-size:14.5pt;line-height:1.38;color:#2B1D14}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:3mm}
 .cards>div{background:#FBF8F3;border:1px solid #E4D6C6;border-radius:3.4mm;padding:5mm}
@@ -167,6 +171,11 @@ def build(slug):
     worth = sum(yearly(p) for _, _, p in stack)
     chips = "".join(f"<span{' class=lux' if lux else ''}>{c}</span>" for c, lux in (v.get("channels") or CHANNELS))
     golive = v.get("step_go_live") or f"My listing goes live alongside yours, with you as co-host, and {html.escape(name)} on ac-collection.com, the same day. Your own listing does not change."
+    # Deux maisons dans une même offre : header2 coupe la photo d'en-tête en deux, header_labels nomme chaque moitié.
+    header2 = ""
+    if v.get("header2"):
+        header2 = f'<img src="{fu(os.path.join(d, v["header2"]))}" style="object-position:{v.get("header2_position", "50% 60%")}">'
+        header2 += "".join(f'<div class="lb" style="left:{17 + 105 * i}mm">{html.escape(t)}</div>' for i, t in enumerate(v.get("header_labels", [])[:2]))
     partners = (f'<p><b>Among the partners I work with in Bali:</b> {html.escape(", ".join(v["partners"]))}.</p>' if v.get("partners") else "")
     # Signature hors Git (dépôt public) : assets/signature.png, à poser à la main sur le Mac.
     sigp = os.path.join(ASSETS, "signature.png")
@@ -207,7 +216,7 @@ def build(slug):
 </div>{foot.format(n=2)}</section>
 
 <section class="pg">
-  <div class="hero" style="height:{v.get('header_height_mm', 100)}mm"><img src="{fu(os.path.join(d, v['header']))}" style="object-position:{v.get('header_position', '50% 60%')}"><div class="t"><div class="k">Why {html.escape(name)}</div><h2>{esc(v['why_title'])}</h2></div></div>
+  <div class="hero{' two' if v.get('header2') else ''}" style="height:{v.get('header_height_mm', 100)}mm"><img src="{fu(os.path.join(d, v['header']))}" style="object-position:{v.get('header_position', '50% 60%')}">{header2}<div class="t"><div class="k">Why {html.escape(name)}</div><h2>{esc(v['why_title'])}</h2></div></div>
   <div class="in" style="padding-top:9mm">
     {paras}
     <div class="quote">A villa inside my portfolio can be promoted. A one-off request cannot. Within my collection, {html.escape(name)} is featured to my international clientele, to my network of travel designers and concierges, and on ac-collection.com.</div>
