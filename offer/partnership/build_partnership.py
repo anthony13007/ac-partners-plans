@@ -176,6 +176,7 @@ def build(slug):
     if v.get("header2"):
         header2 = f'<img src="{fu(os.path.join(d, v["header2"]))}" style="object-position:{v.get("header2_position", "50% 60%")}">'
         header2 += "".join(f'<div class="lb" style="left:{17 + 105 * i}mm">{html.escape(t)}</div>' for i, t in enumerate(v.get("header_labels", [])[:2]))
+    monthly = v.get("step_monthly") or "I bring the guests, your team hosts, every booking is paid to you. On the 1st, your statement."
     partners = (f'<p><b>Among the partners I work with in Bali:</b> {html.escape(", ".join(v["partners"]))}.</p>' if v.get("partners") else "")
     # Signature hors Git (dépôt public) : assets/signature.png, à poser à la main sur le Mac.
     sigp = os.path.join(ASSETS, "signature.png")
@@ -241,7 +242,7 @@ def build(slug):
   <div class="steps">
     <div><div class="n">01</div><h3>Onboarding</h3><p>Photos, rates, calendars, pricing. <b>48 hours.</b></p></div>
     <div><div class="n">02</div><h3>Go live</h3><p>{golive}</p></div>
-    <div><div class="n">03</div><h3>Every month</h3><p>I bring the guests, your team hosts, every booking is paid to you. On the 1st, your statement.</p></div>
+    <div><div class="n">03</div><h3>Every month</h3><p>{monthly}</p></div>
   </div>
   <div class="k" style="margin-top:9mm">Where {html.escape(name)} goes live</div>
   <div class="chips">{chips}</div>

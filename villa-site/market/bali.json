@@ -1025,6 +1025,15 @@
             "adr": 9447277,
             "adr_stly": 6779993,
             "bw": 107
+          },
+          {
+            "ym": "2027-03",
+            "otb": 11.6,
+            "otb_stly": 6.8,
+            "final_ly": 69.8,
+            "adr": 7982193,
+            "adr_stly": 7185901,
+            "bw": 156
           }
         ]
       },
@@ -1032,7 +1041,289 @@
         -8.82084,
         115.11362
       ],
-      "area_label": "in Pecatu (Uluwatu)"
+      "area_phrase": "inside the Pecatu village boundary (Uluwatu)",
+      "ticks": {
+        "occ": [
+          50,
+          60,
+          70,
+          80,
+          90
+        ],
+        "adr": [
+          6000000.0,
+          7000000.0,
+          8000000.0,
+          9000000.0,
+          10000000.0
+        ],
+        "bw": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ]
+      },
+      "supply_note": "Active listings went from 174 to 212 in twelve months."
+    },
+    "pecatu_3br": {
+      "label": "Pecatu (Uluwatu), 3 BR",
+      "br_band": "3 BR",
+      "area": "Pecatu (Uluwatu) official boundary",
+      "pulled": "2026-12-07",
+      "str_query": "villas with 3 bedrooms in Pecatu, Bali, Indonesia (official OpenStreetMap boundary)",
+      "compset": 507,
+      "note": "Added 7 Dec 2026 for Amarta Blanca (3-bedroom villa, Pecatu). Market-report zone only, like pecatu_4br.",
+      "occ_ly": {
+        "Jan": 64,
+        "Feb": 63,
+        "Mar": 68,
+        "Apr": 76,
+        "May": 72,
+        "Jun": 72,
+        "Jul": 79,
+        "Aug": 83,
+        "Sep": 75,
+        "Oct": 74,
+        "Nov": 68,
+        "Dec": 57
+      },
+      "occ_str_2026_12": {
+        "Jan": 64.0,
+        "Feb": 62.7,
+        "Mar": 67.5,
+        "Apr": 75.6,
+        "May": 72.1,
+        "Jun": 72.5,
+        "Jul": 78.6,
+        "Aug": 82.6,
+        "Sep": 75.4,
+        "Oct": 74.0,
+        "Nov": 67.5,
+        "Dec": 57.4
+      },
+      "occ_str_year_before": {
+        "Jan": 65.9,
+        "Feb": 61.3,
+        "Mar": 62.5,
+        "Apr": 73.3,
+        "May": 69.9,
+        "Jun": 72.4,
+        "Jul": 77.1,
+        "Aug": 81.2,
+        "Sep": 71.1,
+        "Oct": 69.2,
+        "Nov": 59.4,
+        "Dec": 58.3
+      },
+      "series_note": "PriceLabs Market Research (STR Index), read 7 Dec 2026. occ = booked nights / available nights, adr in IDR, bw = median booking window (days), los = median length of stay (nights), listings = active listings, rev = average revenue per listing that month (IDR); *_ly = same month a year earlier.",
+      "series": [
+        {
+          "ym": "2025-12",
+          "occ": 57.4,
+          "occ_ly": 58.3,
+          "adr": 5045712,
+          "adr_ly": 5654814,
+          "bw": 21,
+          "los": 5,
+          "listings": 451,
+          "rev": 85224343
+        },
+        {
+          "ym": "2026-01",
+          "occ": 64.0,
+          "occ_ly": 65.9,
+          "adr": 4475936,
+          "adr_ly": 5338067,
+          "bw": 13,
+          "los": 5,
+          "listings": 474,
+          "rev": 86888019
+        },
+        {
+          "ym": "2026-02",
+          "occ": 62.7,
+          "occ_ly": 61.3,
+          "adr": 4040486,
+          "adr_ly": 4533842,
+          "bw": 8,
+          "los": 5,
+          "listings": 483,
+          "rev": 72239332
+        },
+        {
+          "ym": "2026-03",
+          "occ": 67.5,
+          "occ_ly": 62.5,
+          "adr": 4298216,
+          "adr_ly": 4451464,
+          "bw": 11,
+          "los": 5,
+          "listings": 489,
+          "rev": 88992864
+        },
+        {
+          "ym": "2026-04",
+          "occ": 75.6,
+          "occ_ly": 73.3,
+          "adr": 4701090,
+          "adr_ly": 5074362,
+          "bw": 17.5,
+          "los": 5,
+          "listings": 494,
+          "rev": 102795558
+        },
+        {
+          "ym": "2026-05",
+          "occ": 72.1,
+          "occ_ly": 69.9,
+          "adr": 4754123,
+          "adr_ly": 4787536,
+          "bw": 18,
+          "los": 5,
+          "listings": 496,
+          "rev": 103656858
+        },
+        {
+          "ym": "2026-06",
+          "occ": 72.5,
+          "occ_ly": 72.4,
+          "adr": 5085413,
+          "adr_ly": 5093279,
+          "bw": 26,
+          "los": 5,
+          "listings": 512,
+          "rev": 108830390
+        },
+        {
+          "ym": "2026-07",
+          "occ": 78.6,
+          "occ_ly": 77.1,
+          "adr": 5595843,
+          "adr_ly": 5794598,
+          "bw": 35,
+          "los": 5,
+          "listings": 514,
+          "rev": 133874896
+        },
+        {
+          "ym": "2026-08",
+          "occ": 82.6,
+          "occ_ly": 81.2,
+          "adr": 5552211,
+          "adr_ly": 5690707,
+          "bw": 37,
+          "los": 4.5,
+          "listings": 530,
+          "rev": 137717859
+        },
+        {
+          "ym": "2026-09",
+          "occ": 75.4,
+          "occ_ly": 71.1,
+          "adr": 4926806,
+          "adr_ly": 4942111,
+          "bw": 30,
+          "los": 4.5,
+          "listings": 535,
+          "rev": 108512355
+        },
+        {
+          "ym": "2026-10",
+          "occ": 74.0,
+          "occ_ly": 69.2,
+          "adr": 4767186,
+          "adr_ly": 4786907,
+          "bw": 26,
+          "los": 5,
+          "listings": 546,
+          "rev": 108290965
+        },
+        {
+          "ym": "2026-11",
+          "occ": 67.5,
+          "occ_ly": 59.4,
+          "adr": 4242002,
+          "adr_ly": 4456882,
+          "bw": 16,
+          "los": 5,
+          "listings": 559,
+          "rev": 83070963
+        }
+      ],
+      "pace": {
+        "read": "2026-12-07",
+        "rows": [
+          {
+            "ym": "2026-12",
+            "otb": 39.2,
+            "otb_stly": 36.8,
+            "final_ly": 57.4,
+            "adr": 5203553,
+            "adr_stly": 4986557,
+            "bw": 51
+          },
+          {
+            "ym": "2027-01",
+            "otb": 24.7,
+            "otb_stly": 18.7,
+            "final_ly": 64.0,
+            "adr": 5057806,
+            "adr_stly": 5074002,
+            "bw": 73
+          },
+          {
+            "ym": "2027-02",
+            "otb": 9.1,
+            "otb_stly": 6.3,
+            "final_ly": 62.7,
+            "adr": 4868889,
+            "adr_stly": 4593940,
+            "bw": 103
+          },
+          {
+            "ym": "2027-03",
+            "otb": 8.9,
+            "otb_stly": 3.9,
+            "final_ly": 67.5,
+            "adr": 5094682,
+            "adr_stly": 5139698,
+            "bw": 147
+          }
+        ]
+      },
+      "center": [
+        -8.82084,
+        115.11362
+      ],
+      "area_phrase": "inside the Pecatu village boundary (Uluwatu)",
+      "ticks": {
+        "occ": [
+          50,
+          60,
+          70,
+          80,
+          90
+        ],
+        "adr": [
+          4000000.0,
+          4500000.0,
+          5000000.0,
+          5500000.0,
+          6000000.0
+        ],
+        "bw": [
+          0,
+          10,
+          20,
+          30,
+          40
+        ]
+      },
+      "supply_note": "Active listings went from 451 to 559 in twelve months."
     }
   },
   "aliases": {

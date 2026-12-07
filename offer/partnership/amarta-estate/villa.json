@@ -7,7 +7,10 @@
   "header_position": "62% 62%",
   "header2": "blanca-pool.jpg",
   "header2_position": "30% 60%",
-  "header_labels": ["Amarta Azul", "Amarta Blanca"],
+  "header_labels": [
+    "Amarta Azul",
+    "Amarta Blanca"
+  ],
   "header_height_mm": 83,
   "commission": 12,
   "why_title": "Two houses on the Bukit, *one way of hosting.*",
@@ -81,9 +84,11 @@
   ],
   "terms": [
     "Your current channels stay exactly as they are",
+    "A 20% deposit confirms and secures every booking",
     "Nothing on the nights you sell yourself",
     "No set-up fee, no exclusivity, no minimum term",
     "Stop whenever you want, confirmed stays honoured"
   ],
-  "step_go_live": "The three listings go live under my profile with your team as co-host, and Amarta Estate on ac-collection.com, the same day. Your current channels do not change."
+  "step_go_live": "The three listings go live under my profile with your team as co-host, and Amarta Estate on ac-collection.com, the same day. Your current channels do not change.",
+  "step_monthly": "I bring the guests, your team hosts. A 20% deposit confirms and secures every booking, and every booking is paid to you. On the 1st, your statement."
 }
